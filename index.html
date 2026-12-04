@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Democracia Simples 1.0</title>
+<style>
+:root{--bg:#fff;--card:#f5f5f7;--tx:#1d1d1f;--mut:#6e6e73;--bd:#d8d8dc}
+@media(prefers-color-scheme:dark){:root{--bg:#161618;--card:#232326;--tx:#f2f2f4;--mut:#9a9aa0;--bd:#3a3a3e}}
+*{box-sizing:border-box}
+body{margin:0 auto;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx);padding:16px;max-width:1100px}
+h1{font-size:1.5rem;margin:0 0 2px}.sub{color:var(--mut);font-size:.9rem;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--bd)}
+.tabs button{border:0;background:none;color:var(--mut);font-size:1rem;padding:8px 14px;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--tx);border-color:var(--tx);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.bar input,.bar select,.bar button{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:.95rem}
+.bar input{flex:1;min-width:180px}.bar button.on{background:var(--tx);color:var(--bg)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:.88rem}
+.leg span{cursor:pointer;display:flex;align-items:center;gap:5px}
+.leg i{width:14px;height:8px;display:inline-block;border-radius:2px}
+svg{width:100%;height:auto;display:block}circle{cursor:pointer;transition:opacity .15s}
+.main{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:start}
+@media(max-width:800px){.main{grid-template-columns:1fr}}
+.box{background:var(--card);border-radius:12px;padding:14px}
+.box img{width:96px;height:120px;object-fit:cover;border-radius:8px;background:var(--bd)}
+.box h2{font-size:1.05rem;margin:8px 0 4px}.box h3{font-size:.95rem;margin:12px 0 4px}
+.box p{margin:2px 0;color:var(--mut);font-size:.9rem}
+.mut{color:var(--mut);font-size:.88rem}
+#err{background:#fde8e8;color:#8a1c1c;padding:12px;border-radius:8px;display:none;margin-bottom:12px}
+#lista{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;font-size:.88rem}
+#lista div{background:var(--card);padding:6px 8px;border-radius:6px;cursor:pointer}
+.hist div{font-size:.85rem;padding:3px 0;border-top:1px solid var(--bd)}
+.v{display:inline-block;min-width:22px;text-align:center;border-radius:4px;color:#fff;font-weight:700;font-size:.8rem;margin-right:6px}
+.vl{max-height:75vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.vi{background:var(--card);border-radius:10px;padding:10px;cursor:pointer;border:2px solid transparent}
+.vi.sel{border-color:var(--tx)}
+.vi b{font-size:.92rem}.vi .mut{display:block;margin-top:2px}
+.bdg{font-size:.75rem;padding:2px 7px;border-radius:10px;color:#fff;margin-left:6px}
+.ok{background:#2e9e4f}.no{background:#d33a3a}.nr{background:#888}
+.bar2{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--bd)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{padding:4px 6px;text-align:left;border-top:1px solid var(--bd)}th{color:var(--mut);font-weight:500}
+.ses{margin-bottom:14px}.ses h3{margin:0 0 4px}.it{padding:6px 0;border-top:1px solid var(--bd);font-size:.9rem}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.mark{background:var(--bg);border:1px dashed var(--bd);padding:8px;border-radius:8px;margin-bottom:10px;font-size:.88rem}
+.mark select,.mark button{padding:4px 6px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+path{cursor:pointer}path:hover{opacity:.75}
+</style>
+</head>
+<body>
+<h1>Democracia Simples 1.0</h1>
+<div class="sub" id="meta">Carregando…</div>
+<div id="err">Não consegui ler a pasta <b>dados/</b>. Rode <code>py -m http.server</code> nesta pasta e acesse <code>http://localhost:8000</code>.</div>
+
+<div class="tabs">
+  <button data-t="parl" class="on">Parlamentares</button>
+  <button data-t="vot">Votações</button>
+  <button data-t="pauta">Pauta</button>
+  <button data-t="bi">BI · Cobrança</button>
+</div>
+
+<section id="t-parl">
+  <div class="bar">
+    <button id="bC" class="on">Câmara</button><button id="bS">Senado</button>
+    <input id="q" placeholder="Buscar parlamentar por nome…">
+    <select id="fp"></select><select id="fu"></select>
+  </div>
+  <div class="leg" id="legend"></div>
+  <div class="main">
+    <div><svg id="svg" viewBox="0 0 1000 520"></svg><div class="mut" id="cnt"></div></div>
+    <div class="box" id="det"><p>Clique numa bolinha para ver os detalhes.</p></div>
+  </div>
+  <div id="lista"></div>
+</section>
+
+<section id="t-vot" hidden>
+  <div class="bar">
+    <input id="vq" placeholder="Buscar nas votações (ex.: PL 1234, saúde, tributária)…">
+    <select id="vf"><option value="">Todas</option><option value="1">Aprovadas</option><option value="0">Rejeitadas</option><option value="n">Só nominais</option></select>
+    <select id="vt"><option value="">Todos os temas</option><option>Meio ambiente</option><option>Mulheres</option><option>Segurança</option><option>Fome e assistência social</option></select>
+  </div>
+  <div class="main" style="grid-template-columns:340px 1fr">
+    <div class="vl" id="vlist"></div>
+    <div class="box" id="vdet"><p>Selecione uma votação para ver quem votou como.</p></div>
+  </div>
+</section>
+
+<section id="t-pauta" hidden><div id="pauta"></div></section>
+<section id="t-bi" hidden><div id="bi"></div></section>
+
+<script>
+const ORDEM=["PSOL","PT","PCDOB","PV","REDE","PSB","PDT","MDB","PSD","PSDB","CIDADANIA","PODE","AVANTE","SOLIDARIEDADE","UNIÃO","PP","REPUBLICANOS","PRD","PL","NOVO"];
+const COR={PSOL:"#e08a00",PT:"#c8102e",PCDOB:"#7a0019",PV:"#0b5d1e",REDE:"#2e8b57",PSB:"#dd5f1e",PDT:"#d9534f",MDB:"#4c9a6a",PSD:"#a8b400",PSDB:"#1565c0",CIDADANIA:"#c2185b",PODE:"#6a9a4a",AVANTE:"#00897b",SOLIDARIEDADE:"#f57c00",UNIÃO:"#3a95b5",PP:"#26b5b5",REPUBLICANOS:"#3b5a85",PRD:"#00a79d",PL:"#2b2a74",NOVO:"#527a7a"};
+const cor=p=>COR[p]||"#8d8d93", ord=p=>{const i=ORDEM.indexOf(p);return i<0?99:i};
+const VN={S:"Sim",N:"Não",A:"Abstenção",O:"Obstrução",P:"Presidente"};
+const VC={S:"#2e9e4f",N:"#d33a3a",A:"#e0a100",O:"#7b6bb5",P:"#555"};
+const OC={"Sim":"S","Não":"N","Abstenção":"A","Obstrução":"O"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cut=(s,n)=>{s=s||"";return s.length>n?s.slice(0,n-1)+"…":s};
+const fdata=d=>d?new Date(d.slice(0,10)+"T12:00").toLocaleDateString("pt-BR"):"";
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const NS="http://www.w3.org/2000/svg";
+// palavras-chave só para SUGERIR votações de cada tema; quem decide é você ("Usar no BI")
+const KW={"Meio ambiente":/ambient|floresta|clima|desmat|queimad|agrotox|poluic|saneamento|biodivers|indigena|licenciamento|carbono|residuos|mineracao|garimpo|hidric/,
+"Mulheres":/mulher|feminic|maria da penha|violencia domestica|igualdade salarial|gestante|misoginia/,
+"Segurança":/seguranca publica|policia|armas?\b|penal|crime|prisao|organizacao criminosa|facc|violencia/,
+"Fome e assistência social":/fome|alimenta|bolsa familia|assistencia social|renda|cesta basica|merenda|pobreza|cadunico|moradia|beneficio/};
+let D={C:[],S:[]},VOT=[],VT={},PA=[],PR={},casa="C",pontos=[],nominais=0;
+
+const sorted=l=>[...l].sort((a,b)=>ord(a.partido)-ord(b.partido)||(a.partido||"").localeCompare(b.partido||"")||a.nome.localeCompare(b.nome));
+
+function mk(tag,at,parent){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent&&parent.appendChild(e);return e}
+
+// Desenha um hemiciclo. fill(p)->cor, tip(p)->texto, click(p)
+function hemi(svg,list,fill,tip,click,titulo,tid){
+  const n=list.length,R=480,r0=R*.38,rows=Math.max(3,Math.round(Math.sqrt(n/3.2))),cx=500,cy=500;
+  const radii=Array.from({length:rows},(_,i)=>r0+i*(R-r0)/(rows-1)),soma=radii.reduce((a,b)=>a+b,0);
+  const cnt=radii.map(r=>Math.round(n*r/soma));cnt[rows-1]+=n-cnt.reduce((a,b)=>a+b,0);
+  const seats=[];
+  radii.forEach((r,i)=>{for(let j=0;j<cnt[i];j++){const a=Math.PI-Math.PI*j/(cnt[i]-1);seats.push({a,r,x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)})}});
+  seats.sort((p,q)=>q.a-p.a||p.r-q.r);
+  const rad=Math.min((R-r0)/(rows-1),Math.PI*r0/(cnt[0]-1))*.42;
+  svg.innerHTML="";
+  const pts=list.map((p,i)=>{const s=seats[i];
+    const c=mk("circle",{cx:s.x.toFixed(1),cy:s.y.toFixed(1),r:rad.toFixed(1),fill:fill(p)},svg);
+    c.onclick=()=>click(p);c.onmouseenter=()=>click(p);
+    mk("title",{},c).textContent=tip(p);return{p,c}});
+  const t=mk("text",{x:500,y:470,"text-anchor":"middle","font-size":64,"font-weight":700,fill:"currentColor",id:tid},svg);t.textContent=n;
+  mk("text",{x:500,y:500,"text-anchor":"middle","font-size":22,fill:"#888"},svg).textContent=titulo;
+  return pts;
+}
+
+async function init(){
+  const j=n=>fetch("dados/"+n+".json").then(r=>r.ok?r.json():null).catch(()=>null);
+  const [d,s,m,vo,vt,pa,pr]=await Promise.all(["deputados","senadores","meta","votacoes","votos","pauta","proposicoes"].map(j));
+  if(!d||!s||!m){$("err").style.display="block";$("meta").textContent="";return}
+  D.C=d;D.S=s;VOT=vo||[];VT=vt||{};PA=pa||[];PR=pr||{};
+  nominais=VOT.filter(v=>v.nominal).length;await carregaBI();
+  $("meta").textContent="Atualizado em "+new Date(m.atualizado_em).toLocaleString("pt-BR")+" · "+VOT.length+" votações do plenário carregadas";
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x==b));
+    ["parl","vot","pauta","bi"].forEach(t=>$("t-"+t).hidden=t!=b.dataset.t);if(b.dataset.t=="bi")renderBI()});
+  ["bC","bS"].forEach(id=>$(id).onclick=()=>{casa=id=="bC"?"C":"S";$("bC").classList.toggle("on",casa=="C");$("bS").classList.toggle("on",casa=="S");montar()});
+  ["q","fp","fu"].forEach(id=>$(id).oninput=filtrar);
+  ["vq","vf","vt"].forEach(id=>$(id).oninput=listaVot);
+  montar();listaVot();renderPauta();
+}
+
+/* ---------- Parlamentares ---------- */
+function montar(){
+  const lista=sorted(D[casa]);
+  const ps=[...new Set(lista.map(p=>p.partido))].sort(),us=[...new Set(lista.map(p=>p.uf))].sort();
+  $("fp").innerHTML='<option value="">Todos os partidos</option>'+ps.map(p=>`<option>${esc(p)}</option>`).join("");
+  $("fu").innerHTML='<option value="">Todos os estados</option>'+us.map(u=>`<option>${esc(u)}</option>`).join("");
+  const c={};lista.forEach(p=>c[p.partido]=(c[p.partido]||0)+1);
+  $("legend").innerHTML=Object.keys(c).sort((a,b)=>c[b]-c[a]).map(p=>`<span data-p="${esc(p)}"><i style="background:${cor(p)}"></i>${esc(p)} <b>${c[p]}</b></span>`).join("");
+  $("legend").querySelectorAll("span").forEach(s=>s.onclick=()=>{$("fp").value=$("fp").value==s.dataset.p?"":s.dataset.p;filtrar()});
+  pontos=hemi($("svg"),lista,p=>cor(p.partido),p=>`${p.nome} (${p.partido}-${p.uf})`,detalhe,casa=="C"?"Deputados":"Senadores","tot");
+  filtrar();
+}
+function filtrar(){
+  const q=norm($("q").value.trim()),fp=$("fp").value,fu=$("fu").value,ok=[];
+  pontos.forEach(({p,c})=>{
+    const m=(!q||norm(p.nome).includes(q)||norm(p.nome_completo).includes(q))&&(!fp||p.partido==fp)&&(!fu||p.uf==fu);
+    c.style.opacity=m?1:.1;if(m)ok.push(p)});
+  $("tot").textContent=ok.length;
+  $("cnt").textContent=ok.length+" de "+pontos.length+" parlamentares";
+  $("lista").innerHTML=(ok.length<=60?ok:[]).map((p,i)=>`<div data-i="${i}"><b>${esc(p.nome)}</b><br><span class="mut">${esc(p.partido)} · ${esc(p.uf)}</span></div>`).join("");
+  $("lista").querySelectorAll("div").forEach(d=>d.onclick=()=>detalhe(ok[d.dataset.i]));
+}
+function detalhe(p){
+  let h=`<img src="${esc(p.foto||"")}" alt=""><h2>${esc(p.nome)}</h2><p>Partido: <b style="color:${cor(p.partido)}">${esc(p.partido)}</b> · ${esc(p.uf)} · ${esc(p.casa)}</p>`;
+  if(p.casa=="Câmara"){
+    const meus=VOT.filter(v=>VT[v.id]&&VT[v.id][p.id]);
+    if(nominais){h+=`<h3>Votações nominais</h3><p>Votou em ${meus.length} de ${nominais}</p><div class="hist">`+
+      meus.slice(0,12).map(v=>{const k=VT[v.id][p.id];return `<div><span class="v" style="background:${VC[k]||"#888"}" title="${VN[k]||k}">${k}</span>${fdata(v.data)} · ${esc(cut(v.proposicao||v.descricao,70))}</div>`}).join("")+"</div>"}
+    const pr=PR[p.id];
+    if(pr){h+=`<h3>Projetos (${pr.length})</h3><div class="hist">`+pr.slice(0,8).map(x=>`<div><b>${esc(x.tipo)} ${esc(x.numero)}/${esc(x.ano)}</b> — ${esc(cut(x.ementa,100))}</div>`).join("")+(pr.length>8?`<div class="mut">+${pr.length-8} outros</div>`:"")+"</div>"}
+  } else h+=`<p class="mut">Votos e projetos do Senado: em breve.</p>`;
+  $("det").innerHTML=h;
+}
+
+/* ---------- Votações ---------- */
+function listaVot(){
+  const q=norm($("vq").value.trim()),f=$("vf").value,kw=KW[$("vt").value];
+  const l=VOT.filter(v=>{const tx=norm(v.descricao+" "+v.proposicao+" "+(v.ementa||""));
+    return(!q||tx.includes(q))&&(!kw||kw.test(tx))&&(f===""||(f=="n"?v.nominal:v.aprovacao==+f))});
+  if(!VOT.length){$("vlist").innerHTML='<p class="mut">Sem dados. Rode baixar_votacoes.py.</p>';return}
+  $("vlist").innerHTML=l.slice(0,150).map(v=>{
+    const t=v.totais||{},tot=(t.S||0)+(t.N||0)+(t.A||0)+(t.O||0);
+    const bdg=v.aprovacao==1?'<span class="bdg ok">Aprovada</span>':v.aprovacao===0?'<span class="bdg no">Rejeitada</span>':'<span class="bdg nr">Sem resultado</span>';
+    const bar=tot?`<div class="bar2">${["S","N","A","O"].map(k=>`<div style="width:${(t[k]||0)/tot*100}%;background:${VC[k]}"></div>`).join("")}</div>`:"";
+    return `<div class="vi" data-id="${esc(v.id)}"><b>${esc(cut(v.proposicao||v.descricao,80))}</b>${bdg}<span class="mut">${fdata(v.data)} · ${esc(cut(v.ementa||v.descricao,140))}</span>${tot?`<span class="mut">Sim ${t.S||0} · Não ${t.N||0}</span>`:'<span class="mut">votação simbólica (sem votos individuais)</span>'}${bar}</div>`}).join("")||'<p class="mut">Nada encontrado.</p>';
+  $("vlist").querySelectorAll(".vi").forEach(e=>e.onclick=()=>{
+    $("vlist").querySelectorAll(".vi").forEach(x=>x.classList.toggle("sel",x==e));
+    mostraVot(VOT.find(v=>String(v.id)==e.dataset.id))});
+}
+function mostraVot(v){
+  const votos=VT[v.id]||{},t=v.totais||{};
+  let h=`<h2>${esc(v.proposicao||"Votação")}</h2><p>${fdata(v.data)} · ${esc(v.descricao)}</p>${v.ementa?`<p><b>Ementa:</b> ${esc(v.ementa)}</p>`:""}`;
+  if(!v.nominal){$("vdet").innerHTML=h+'<p><b>Votação simbólica:</b> só o resultado foi registrado, sem voto individual.</p>';return}
+  h+=`<svg id="svg2" viewBox="0 0 1000 520"></svg><div class="leg">`+Object.keys(VN).filter(k=>t[k]).map(k=>`<span><i style="background:${VC[k]}"></i>${VN[k]} <b>${t[k]}</b></span>`).join("")+`<span><i style="background:#bbb"></i>Ausente / não votou</span></div><p id="vtip" class="mut">Passe o mouse numa bolinha.</p>`;
+  const rows=Object.entries(v.por_partido||{}).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y,0)-Object.values(a[1]).reduce((x,y)=>x+y,0)).map(([p,c])=>{
+    const o=(v.orientacoes||{})[p],ok=OC[o],tot=Object.values(c).reduce((x,y)=>x+y,0),div=ok?tot-(c[ok]||0):null;
+    return `<tr><td style="color:${cor(p)}"><b>${esc(p)}</b></td><td>${c.S||0}</td><td>${c.N||0}</td><td>${(c.A||0)+(c.O||0)}</td><td>${esc(o||"—")}</td><td>${div?`⚠ ${div} fora da orientação`:""}</td></tr>`}).join("");
+  h+=`<h3>Por partido</h3><table><tr><th>Partido</th><th>Sim</th><th>Não</th><th>Abst./Obstr.</th><th>Orientação</th><th></th></tr>${rows}</table>`;
+  $("vdet").innerHTML=h;marcaUI(v);
+  hemi($("svg2"),sorted(D.C),p=>votos[p.id]?VC[votos[p.id]]:"#bbb",p=>`${p.nome} (${p.partido}-${p.uf}): ${VN[votos[p.id]]||"não votou"}`,
+    p=>{$("vtip").innerHTML=`<b>${esc(p.nome)}</b> (${esc(p.partido)}-${esc(p.uf)}): ${VN[votos[p.id]]||"não votou"}`},
+    "Câmara","tot2");
+  $("tot2").textContent=Object.keys(votos).length;
+}
+
+/* ---------- Pauta ---------- */
+function renderPauta(){
+  if(!PA.length){$("pauta").innerHTML='<p class="mut">Nenhuma sessão do plenário encontrada nos próximos dias.</p>';return}
+  $("pauta").innerHTML=PA.map(s=>`<div class="box ses"><h3>${s.inicio?new Date(s.inicio).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):""} · ${esc(s.situacao||"")}</h3><p>${esc(cut(s.descricao,220))}</p>`+
+    (s.itens&&s.itens.length?s.itens.map(i=>`<div class="it"><b>${esc(i.proposicao||i.titulo||"Item")}</b>${i.regime?` <span class="mut">(${esc(i.regime)})</span>`:""}<br><span class="mut">${esc(cut(i.ementa,260))}${i.relator?" · Relator: "+esc(i.relator):""}</span></div>`).join(""):'<p class="mut">Sem itens detalhados na pauta.</p>')+"</div>").join("");
+}
+/* ---------- BI · Cobrança ---------- */
+const UFCOD={11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
+const TEMAS=["Meio ambiente","Mulheres","Segurança","Fome e assistência social","Outro"];
+let GEO=null,IND=[],MARC={},BI_T=TEMAS[0],BI_I="";
+try{MARC=JSON.parse(localStorage.getItem("ds_marcas")||"{}")}catch(e){}
+const salvaMarcas=()=>{try{localStorage.setItem("ds_marcas",JSON.stringify(MARC))}catch(e){}};
+const cor2=p=>`hsl(${Math.round(p*1.2)},65%,42%)`;
+
+async function carregaBI(){
+  try{const r=await fetch("dados/brasil_uf.geojson");if(r.ok)GEO=await r.json()}catch(e){}
+  try{const r=await fetch("dados/indicadores.csv");if(r.ok){
+    const t=(await r.text()).replace(/^\uFEFF/,"").trim().split(/\r?\n/),h=t.shift().split(";").map(x=>x.trim());
+    IND=t.map(l=>{const c=l.split(";"),o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());o.valor=parseFloat((o.valor||"").replace(",","."));return o}).filter(o=>o.uf&&!isNaN(o.valor))}}catch(e){}
+}
+
+// marcar uma votação como parte de um tema (aba Votações)
+function marcaUI(v){
+  const m=MARC[v.id]||{},el=document.createElement("div");el.className="mark";
+  el.innerHTML=`<b>Usar no BI:</b> <select id="mt"><option value="">— tema —</option>${TEMAS.map(t=>`<option${m.tema==t?" selected":""}>${t}</option>`).join("")}</select> <select id="mf"><option value="S"${m.favor!="N"?" selected":""}>Sim favorece o tema</option><option value="N"${m.favor=="N"?" selected":""}>Não favorece o tema</option></select> <button id="ms">Salvar</button>${m.tema?' <button id="mr">Remover</button>':""}`;
+  $("vdet").prepend(el);
+  $("ms").onclick=()=>{const t=$("mt").value;if(!t)return;MARC[v.id]={tema:t,favor:$("mf").value};salvaMarcas();mostraVot(v)};
+  if($("mr"))$("mr").onclick=()=>{delete MARC[v.id];salvaMarcas();mostraVot(v)};
+}
+
+function placar(tema){
+  const L=Object.entries(MARC).filter(([id,m])=>m.tema==tema).map(([id,m])=>({id,favor:m.favor,v:VOT.find(x=>String(x.id)==id)}));
+  const dep={};
+  L.filter(x=>VT[x.id]).forEach(x=>{const vs=VT[x.id];for(const did in vs){const k=vs[did];if(k!="S"&&k!="N")continue;
+    const o=dep[did]||(dep[did]={f:0,n:0});o.n++;if(k==x.favor)o.f++}});
+  return{L,dep};
+}
+
+function mapaSVG(fill,tip){
+  if(!GEO)return '<p class="mut">Mapa não encontrado. Rode <code>py baixar_mapa.py</code>.</p>';
+  const P=c=>c.map(([lo,la])=>((lo+74.2)*10).toFixed(1)+","+((5.4-la)*10).toFixed(1)).join("L");
+  let s='<svg viewBox="0 0 410 400">';
+  GEO.features.forEach(f=>{const u=f.properties.uf||UFCOD[+f.properties.codarea],g=f.geometry,
+    polys=g.type=="Polygon"?[g.coordinates]:g.coordinates,
+    d=polys.map(pl=>pl.map(r=>"M"+P(r)+"Z").join("")).join("");
+    s+=`<path data-uf="${u}" d="${d}" fill="${fill(u)}" fill-rule="evenodd" stroke="#fff" stroke-width=".8"><title>${esc(tip(u))}</title></path>`});
+  return s+"</svg>";
+}
+
+function renderBI(){
+  const root=$("bi"),inds=[...new Set(IND.map(o=>o.indicador))];
+  if(!BI_I||!inds.includes(BI_I))BI_I=inds[0]||"";
+  const {L,dep}=placar(BI_T),uf={},par={};
+  D.C.forEach(p=>{const o=dep[p.id];if(!o)return;
+    const u=uf[p.uf]||(uf[p.uf]={f:0,n:0,deps:[]});u.f+=o.f;u.n+=o.n;u.deps.push({p,f:o.f,n:o.n});
+    const q=par[p.partido]||(par[p.partido]={f:0,n:0});q.f+=o.f;q.n+=o.n});
+  const pct=o=>o&&o.n?o.f/o.n*100:null;
+  const iv={};let un0="";
+  IND.filter(o=>o.indicador==BI_I).sort((a,b)=>(a.ano||"").localeCompare(b.ano||"")).forEach(o=>{iv[o.uf]=o.valor;un0=o.unidade||""});
+  const vals=Object.values(iv),mn=Math.min(...vals),mx=Math.max(...vals);
+  const ufs=Object.keys(iv).filter(u=>pct(uf[u])!=null);
+  let r=null;
+  if(ufs.length>=5){const x=ufs.map(u=>iv[u]),y=ufs.map(u=>pct(uf[u])),mX=x.reduce((a,b)=>a+b)/x.length,mY=y.reduce((a,b)=>a+b)/y.length;
+    let sxy=0,sxx=0,syy=0;x.forEach((v,i)=>{sxy+=(v-mX)*(y[i]-mY);sxx+=(v-mX)**2;syy+=(y[i]-mY)**2});r=sxx&&syy?sxy/Math.sqrt(sxx*syy):null}
+  const nomin=L.filter(x=>VT[x.id]).length;
+  const m1=inds.length?mapaSVG(u=>iv[u]==null?"#ccc":`hsl(8,70%,${(94-56*(mx>mn?(iv[u]-mn)/(mx-mn):.5)).toFixed(0)}%)`,u=>`${u}: ${iv[u]==null?"sem dado":iv[u].toLocaleString("pt-BR")+" "+un0}`):'<p class="mut">Preencha <code>dados/indicadores.csv</code> (colunas ano e valor) para ver o indicador.</p>';
+  const m2=mapaSVG(u=>pct(uf[u])==null?"#ccc":cor2(pct(uf[u])),u=>`${u}: ${pct(uf[u])==null?"sem votos marcados":pct(uf[u]).toFixed(0)+"% favorável ao tema"}`);
+  const parRows=Object.entries(par).sort((a,b)=>pct(b[1])-pct(a[1])).map(([k,o])=>`<tr><td style="color:${cor(k)}"><b>${esc(k)}</b></td><td><b style="color:${cor2(pct(o))}">${pct(o).toFixed(0)}%</b></td><td>${o.n}</td></tr>`).join("");
+  const marcRows=L.map(x=>`<div class="it"><b>${esc(cut(x.v?(x.v.proposicao||x.v.descricao):x.id,70))}</b> <span class="mut">${x.v?fdata(x.v.data):""} · ${x.favor=="S"?"Sim favorece":"Não favorece"}${VT[x.id]?"":" · simbólica, não conta"}</span></div>`).join("");
+  root.innerHTML=`<div class="bar"><select id="bt">${TEMAS.map(t=>`<option${t==BI_T?" selected":""}>${t}</option>`).join("")}</select>
+    <select id="bi_i">${inds.map(i=>`<option${i==BI_I?" selected":""}>${esc(i)}</option>`).join("")||"<option>(sem indicadores)</option>"}</select>
+    <button id="bx">Exportar marcações</button><button id="bm">Importar</button><input type="file" id="bf" hidden></div>
+    <p class="mut">${L.length} votações marcadas neste tema (${nomin} com voto nominal). ${r!=null?`Correlação entre o indicador e o % de votos favoráveis, entre ${ufs.length} estados: <b>r = ${r.toFixed(2)}</b>. Correlação não prova causa, e depende de quais votações você marcou.`:"Marque votações na aba Votações e preencha o indicador para ver a correlação."}</p>
+    <div class="two"><div class="box"><h3>${esc(BI_I||"Indicador")}${un0?" ("+esc(un0)+")":""}</h3>${m1}<p class="mut">Mais escuro = valor maior.</p></div>
+    <div class="box"><h3>% de votos favoráveis ao tema: ${esc(BI_T)}</h3>${m2}<p class="mut">Verde = mais favorável · vermelho = menos. Clique num estado.</p></div></div>
+    <div class="box" id="bsel"><p class="mut">Clique num estado para ver os deputados dele, do menos favorável ao mais favorável ao tema.</p></div>
+    <div class="two"><div class="box"><h3>Por partido</h3>${parRows?`<table><tr><th>Partido</th><th>% favorável</th><th>Votos contados</th></tr>${parRows}</table>`:'<p class="mut">Sem dados.</p>'}</div>
+    <div class="box"><h3>Votações marcadas</h3>${marcRows||'<p class="mut">Nenhuma. Na aba Votações, abra uma votação e use "Usar no BI".</p>'}</div></div>`;
+  const show=u=>{
+    const o=uf[u],ds=(o?o.deps:[]).sort((a,b)=>a.f/a.n-b.f/b.n);
+    $("bsel").innerHTML=`<h3>${u}</h3><p class="mut">${iv[u]!=null?esc(BI_I)+": <b>"+iv[u].toLocaleString("pt-BR")+"</b> "+esc(un0)+" · ":""}% favorável ao tema: <b>${pct(o)!=null?pct(o).toFixed(0)+"%":"—"}</b> · ${D.C.filter(p=>p.uf==u).length} deputados</p>`+
+      (ds.length?`<table><tr><th>Deputado</th><th>Partido</th><th>% favorável</th><th>Votos contados</th></tr>`+ds.slice(0,30).map(d=>`<tr><td>${esc(d.p.nome)}</td><td>${esc(d.p.partido)}</td><td><b style="color:${cor2(d.f/d.n*100)}">${(d.f/d.n*100).toFixed(0)}%</b></td><td>${d.n}</td></tr>`).join("")+"</table>":'<p class="mut">Sem votos marcados para este tema.</p>');
+    $("bsel").scrollIntoView({behavior:"smooth",block:"nearest"})};
+  root.querySelectorAll("path").forEach(pa=>pa.onclick=()=>show(pa.dataset.uf));
+  $("bt").onchange=e=>{BI_T=e.target.value;renderBI()};
+  $("bi_i").onchange=e=>{BI_I=e.target.value;renderBI()};
+  $("bx").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(MARC,null,1)],{type:"application/json"}));a.download="marcacoes_bi.json";a.click()};
+  $("bm").onclick=()=>$("bf").click();
+  $("bf").onchange=async e=>{try{Object.assign(MARC,JSON.parse(await e.target.files[0].text()));salvaMarcas();renderBI()}catch(x){alert("Arquivo inválido")}};
+}
+
+init();
+</script>
+</body>
+</html>
