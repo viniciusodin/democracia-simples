@@ -1,0 +1,77 @@
+name: Atualizar dados e publicar
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * *"   # 23:30 em Brasília, depois das sessões do dia
+    - cron: "0 11 * * *"   # 08:00 em Brasília
+  workflow_dispatch:       # botão "Run workflow" na aba Actions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  dados:
+    # só atualiza os dados nas execuções agendadas ou manuais (não a cada push de código)
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Baixar parlamentares
+        run: python baixar_parlamentares.py
+      - name: Baixar votações e pauta
+        run: python baixar_votacoes.py
+      - name: Salvar mudanças nos dados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados
+          if git diff --cached --quiet; then
+            echo "Sem mudanças nos dados."
+          else
+            git commit -m "dados: atualização automática $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi
+
+  publicar:
+    needs: dados
+    # publica mesmo se a atualização de dados foi pulada; se ela falhar, o site continua com os dados anteriores
+    if: ${{ !cancelled() && (needs.dados.result == 'success' || needs.dados.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Montar o site (só o que o navegador precisa)
+        run: |
+          mkdir _site
+          cp index.html app.js style.css _site/
+          cp -r dados _site/dados
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
