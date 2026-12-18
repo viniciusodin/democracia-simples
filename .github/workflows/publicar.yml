@@ -69,7 +69,7 @@ jobs:
           cp index.html app.js style.css _site/
           cp -r dados _site/dados
           touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
