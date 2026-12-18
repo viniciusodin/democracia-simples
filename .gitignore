@@ -1,5 +1,10 @@
-dados/
 __pycache__/
 *.pyc
 .venv/
-venv/
+.vscode/
+.env
+Thumbs.db
+*.log
+dados/*.tmp
+_site/
+node_modules/

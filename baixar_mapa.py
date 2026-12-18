@@ -22,8 +22,8 @@ UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "
 
 # Indicadores sugeridos. Preencha a coluna "valor" (use o dado mais recente de cada fonte).
 INDICADORES = [
-    ("Homicídios por 100 mil hab.", "por 100 mil", "Atlas da Violência (IPEA) ou Anuário FBSP"),
-    ("Desmatamento", "km²", "INPE/PRODES (TerraBrasilis) ou MapBiomas Alerta"),
+    ("Homicídios por 100 mil hab.", "por 100 mil", "Atlas da Violência (IPEA)"),
+    ("Desmatamento", "km²", "INPE/PRODES (TerraBrasilis)"),
     ("Insegurança alimentar grave", "% dos domicílios", "IBGE (PNAD, segurança alimentar)"),
     ("Feminicídios por 100 mil mulheres", "por 100 mil", "Anuário Brasileiro de Segurança Pública (FBSP)"),
 ]
