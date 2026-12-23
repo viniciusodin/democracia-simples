@@ -120,6 +120,16 @@
     "email": "sen.cidgomes@senado.leg.br"
   },
   {
+    "id": "739",
+    "casa": "Senado",
+    "nome": "Ciro Nogueira",
+    "nome_completo": "Ciro Nogueira Lima Filho",
+    "partido": "PP",
+    "uf": "PI",
+    "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador739.jpg",
+    "email": "sen.cironogueira@senado.leg.br"
+  },
+  {
     "id": "6337",
     "casa": "Senado",
     "nome": "Cleitinho",
@@ -288,16 +298,6 @@
     "uf": "RJ",
     "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5894.jpg",
     "email": "sen.flaviobolsonaro@senado.leg.br"
-  },
-  {
-    "id": "5900",
-    "casa": "Senado",
-    "nome": "Gil Paraibano",
-    "nome_completo": "Gil Marques de Medeiros",
-    "partido": "PP",
-    "uf": "PI",
-    "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5900.jpg",
-    "email": null
   },
   {
     "id": "6008",
