@@ -1899,6 +1899,15 @@
     "email": "dep.gervasiomaia@camara.leg.br"
   },
   {
+    "id": 74383,
+    "casa": "Câmara",
+    "nome": "Giacobo",
+    "partido": "PSD",
+    "uf": "PR",
+    "foto": "https://www.camara.leg.br/internet/deputado/bandep/74383.jpg",
+    "email": "dep.giacobo@camara.leg.br"
+  },
+  {
     "id": 204491,
     "casa": "Câmara",
     "nome": "Gilberto Abramo",
@@ -2176,15 +2185,6 @@
     "uf": "AL",
     "foto": "https://www.camara.leg.br/internet/deputado/bandep/204436.jpg",
     "email": "dep.isnaldobulhoesjr@camara.leg.br"
-  },
-  {
-    "id": 225846,
-    "casa": "Câmara",
-    "nome": "Itamar Paim",
-    "partido": "PL",
-    "uf": "PR",
-    "foto": "https://www.camara.leg.br/internet/deputado/bandep/225846.jpg",
-    "email": "dep.itamarpaim@camara.leg.br"
   },
   {
     "id": 220696,
@@ -3468,7 +3468,7 @@
     "id": 204553,
     "casa": "Câmara",
     "nome": "Pastor Sargento Isidório",
-    "partido": "AVANTE",
+    "partido": "PODE",
     "uf": "BA",
     "foto": "https://www.camara.leg.br/internet/deputado/bandep/204553.jpg",
     "email": "dep.pastorsargentoisidorio@camara.leg.br"
