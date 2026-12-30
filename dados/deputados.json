@@ -2106,15 +2106,6 @@
     "email": "dep.herciliocoelhodiniz@camara.leg.br"
   },
   {
-    "id": 178884,
-    "casa": "Câmara",
-    "nome": "Hildo Rocha",
-    "partido": "MDB",
-    "uf": "MA",
-    "foto": "https://www.camara.leg.br/internet/deputado/bandep/178884.jpg",
-    "email": "dep.hildorocha@camara.leg.br"
-  },
-  {
     "id": 141450,
     "casa": "Câmara",
     "nome": "Hugo Leal",
@@ -4066,6 +4057,15 @@
     "uf": "MG",
     "foto": "https://www.camara.leg.br/internet/deputado/bandep/220620.jpg",
     "email": "dep.rosangelareis@camara.leg.br"
+  },
+  {
+    "id": 73806,
+    "casa": "Câmara",
+    "nome": "Roseana Sarney",
+    "partido": "MDB",
+    "uf": "MA",
+    "foto": "https://www.camara.leg.br/internet/deputado/bandep/73806.jpg",
+    "email": "dep.roseanasarney@camara.leg.br"
   },
   {
     "id": 74371,
