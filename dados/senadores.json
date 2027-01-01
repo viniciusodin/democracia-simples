@@ -190,6 +190,16 @@
     "email": "sen.drhiran@senado.leg.br"
   },
   {
+    "id": "6021",
+    "casa": "Senado",
+    "nome": "Dr. Samuel Araújo",
+    "nome_completo": "Samuel Pereira de Araujo",
+    "partido": "PSD",
+    "uf": "RO",
+    "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador6021.jpg",
+    "email": "sen.drsamuelaraujo@senado.leg.br"
+  },
+  {
     "id": "5906",
     "casa": "Senado",
     "nome": "Dra. Eudócia",
@@ -508,16 +518,6 @@
     "uf": "AC",
     "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador285.jpg",
     "email": "sen.marciobittar@senado.leg.br"
-  },
-  {
-    "id": "5422",
-    "casa": "Senado",
-    "nome": "Marcos Rogério",
-    "nome_completo": "Marcos Rogério da Silva Brito",
-    "partido": "PL",
-    "uf": "RO",
-    "foto": "https://www.senado.leg.br/senadores/img/fotos-oficiais/senador5422.jpg",
-    "email": "sen.marcosrogerio@senado.leg.br"
   },
   {
     "id": "5942",
